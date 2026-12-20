@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ƐMU YƐ Studios Shop</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400&display=swap"
+    />
+    <link rel="stylesheet" href="hark.css" />
+    <link rel="stylesheet" href="hark-hero.css" />
+    <style>
+      /* Filters */
+      .x-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+      .x-filter { min-height: var(--tap); padding: 0 18px; border: 1px solid var(--stroke-primary); border-radius: var(--r-pill); background: none; color: var(--text-primary); font: var(--type-label); cursor: pointer; transition: background var(--dur-quick) ease; }
+      .x-filter:hover { background: var(--hover-wash); }
+      .x-filter[aria-pressed="true"] { background: var(--fill-primary); color: var(--text-primary-on); border-color: var(--fill-primary); }
+      .x-filter:focus-visible { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+
+      /* Product grid */
+      .x-products { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+      .x-product { display: flex; flex-direction: column; gap: 14px; padding: 12px 12px 18px; border: 1px solid var(--stroke-secondary); border-radius: var(--r-l); background: var(--fill-primary-on); }
+      .x-product__media { aspect-ratio: 3 / 2; border-radius: var(--r-m); overflow: hidden; background: var(--fill-tertiary); }
+      .x-product__media img { display: block; width: 100%; height: 100%; object-fit: cover; }
+      .x-product__media img[hidden] { display: none; }
+      .x-product__media--plain { aspect-ratio: 1 / 1; }
+      .x-product__media--plain img { object-fit: contain; }
+      .x-products--single { grid-template-columns: minmax(0, 860px); }
+      @media (min-width: 720px) {
+        .x-product--wide { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: 20px; padding: 12px; }
+        .x-product--wide .x-product__body { padding: 8px 8px 8px 0; }
+      }
+      .x-product__body { display: grid; gap: 12px; padding: 0 6px; }
+      .x-product__head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+      .x-product__head h3 { margin: 0; font: var(--type-body-strong); }
+      .x-product__price { margin: 0; font: var(--type-body-strong); white-space: nowrap; }
+      .x-product__meta, .x-product__desc { margin: 0; font: var(--type-small); color: var(--text-secondary); }
+      .x-label { margin: 0 0 6px; font: var(--type-tag); color: var(--text-secondary); }
+      .x-sizes { display: flex; flex-wrap: wrap; gap: 6px; border: 0; margin: 0; padding: 0; }
+      .x-sizes legend { padding: 0; }
+      .x-size { position: relative; }
+      .x-size input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+      .x-size span { display: inline-grid; place-items: center; min-width: var(--tap); min-height: var(--tap); padding: 0 10px; border: 1px solid var(--stroke-primary); border-radius: var(--r-s); font: var(--type-label); transition: background var(--dur-quick) ease; }
+      .x-size input:checked + span { background: var(--fill-primary); color: var(--text-primary-on); border-color: var(--fill-primary); }
+      .x-size input:focus-visible + span { outline: 2px solid var(--text-primary); outline-offset: 2px; }
+      .x-row { display: flex; align-items: center; gap: 10px; }
+      .x-stepper { display: inline-flex; align-items: center; border: 1px solid var(--stroke-primary); border-radius: var(--r-s); }
+      .x-stepper button { width: var(--tap); height: var(--tap); border: 0; background: none; color: var(--text-primary); font: var(--type-heading); cursor: pointer; border-radius: var(--r-s); }
+      .x-stepper button:hover { background: var(--hover-wash); }
+      .x-stepper output { min-width: 28px; text-align: center; font: var(--type-label); }
+      .x-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 0; border-radius: var(--r-pill); background: var(--fill-primary); color: var(--text-primary-on); font: var(--type-body-strong); cursor: pointer; flex: 1; transition: transform var(--dur-quick) ease; }
+      .x-primary:hover { box-shadow: inset 0 0 0 100px var(--hover-wash-primary-on); }
+      .x-primary:active { transform: scale(0.97); }
+      .x-error { margin: 0; font: var(--type-small); color: var(--fill-system-red); }
+      .x-error:empty { display: none; }
+      .x-ok { margin: 0; font: var(--type-small); color: var(--text-secondary); min-height: 18px; }
+
+      /* Floating cart button */
+      .x-cartfab { position: fixed; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); z-index: 50; display: inline-flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 18px 0 16px; border: 0; border-radius: var(--r-pill); background: var(--fill-primary); color: var(--text-primary-on); font: var(--type-body-strong); box-shadow: var(--hark-shadow); cursor: pointer; }
+      .x-cartfab svg { width: 20px; height: 20px; }
+      .x-cartfab__count { display: inline-grid; place-items: center; min-width: 24px; height: 24px; padding: 0 6px; border-radius: var(--r-pill); background: var(--fill-primary-on); color: var(--text-primary); font: var(--type-tag); }
+      .x-cartfab.is-bump { animation: x-bump 320ms var(--ease-out); }
+      @keyframes x-bump { 40% { transform: scale(1.08); } }
+      @media (prefers-reduced-motion: reduce) { .x-cartfab.is-bump { animation: none; } }
+
+      /* Cart drawer */
+      .x-drawer { padding: 0; border: 0; margin: 0 0 0 auto; height: 100dvh; max-height: 100dvh; width: min(440px, 100vw); max-width: 100vw; background: var(--fill-primary-on); color: var(--text-primary); box-shadow: var(--hark-shadow); }
+      .x-drawer::backdrop { background: rgb(0 0 0 / 0.4); }
+      .x-drawer[open] { display: flex; flex-direction: column; animation: x-in 280ms var(--ease-out); }
+      @keyframes x-in { from { transform: translateX(40px); opacity: 0; } }
+      @media (max-width: 599px) {
+        .x-drawer { margin: auto 0 0; width: 100vw; height: auto; max-height: 92dvh; border-radius: var(--r-l) var(--r-l) 0 0; }
+        @keyframes x-in { from { transform: translateY(40px); opacity: 0; } }
+      }
+      @media (prefers-reduced-motion: reduce) { .x-drawer[open] { animation: none; } }
+      .x-drawer__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 12px 12px var(--gutter); border-bottom: 1px solid var(--stroke-secondary); }
+      .x-drawer__top h2 { margin: 0; font: var(--type-heading); }
+      .x-close { width: var(--tap); height: var(--tap); border: 0; border-radius: var(--r-pill); background: var(--fill-tertiary); color: var(--text-primary); font: var(--type-heading); cursor: pointer; }
+      .x-drawer__scroll { overflow-y: auto; padding: 8px var(--gutter) 24px; display: grid; gap: 20px; align-content: start; flex: 1; }
+      .x-lines { list-style: none; margin: 0; padding: 0; }
+      .x-line { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; padding: 14px 0; border-bottom: 1px solid var(--stroke-secondary); }
+      .x-line__name { margin: 0; font: var(--type-body-strong); }
+      .x-line__meta { margin: 2px 0 0; font: var(--type-small); color: var(--text-secondary); }
+      .x-line__price { margin: 0; font: var(--type-body-strong); white-space: nowrap; text-align: right; }
+      .x-line .x-row { grid-column: 1 / -1; justify-content: space-between; }
+      .x-remove { min-height: var(--tap); padding: 0 4px; border: 0; background: none; color: var(--text-secondary); font: var(--type-small); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+      .x-empty { margin: 16px 0 0; color: var(--text-secondary); }
+      .x-form { display: grid; gap: 14px; }
+      .x-form h3 { margin: 0; font: var(--type-body-strong); }
+      .x-field { display: grid; gap: 6px; }
+      .x-field label, .x-field legend { font: var(--type-tag); color: var(--text-secondary); padding: 0; }
+      .x-field input[type="text"], .x-field input[type="tel"], .x-field textarea { width: 100%; min-height: var(--tap); padding: 10px 12px; border: 1px solid var(--stroke-primary); border-radius: var(--r-s); background: var(--fill-primary-on); color: var(--text-primary); font: var(--weight-regular) 16px/var(--lh) var(--sans); }
+      .x-field textarea { min-height: 72px; resize: vertical; }
+      .x-field input:focus, .x-field textarea:focus { outline: 2px solid var(--text-primary); outline-offset: 1px; }
+      .x-field [aria-invalid="true"] { border-color: var(--fill-system-red); }
+      .x-pay { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; }
+      .x-pay__opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      .x-pay .x-size span { width: 100%; }
+      .x-drawer__foot { padding: 12px var(--gutter) max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--stroke-secondary); display: grid; gap: 8px; }
+      .x-wa { width: 100%; }
+      .x-form[hidden], .x-drawer__foot[hidden], .x-empty[hidden], .section[hidden] { display: none; }
+    </style>
+  </head>
+  <body>
+    <div class="page" id="top">
+      <header class="nav glass" data-auto></header>
+      <main class="main">
+        <section class="hero">
+          <img class="hero__img" src="emuye-shop-hero.jpg" alt="A stack of folded plain tees by a window in Accra" />
+          <div class="hero__copy">
+            <p class="hero__eyebrow">Shop · Accra, Ghana</p>
+            <h1>ƐMU YƐ STUDIOS</h1>
+            <p class="hero__sub">Streetwear made in Accra</p>
+            <p class="hero__meta">Order on WhatsApp · Pay by MoMo or cash on delivery</p>
+          </div>
+          <aside class="callout" aria-label="Promo">
+            <p class="callout__head">Promo</p>
+            <p class="callout__lead"><strong>Plain tees: any 4 for GH₵350.</strong> Mix any colours and sizes.</p>
+            <a class="btn" href="#plain">Shop plain tees</a>
+          </aside>
+        </section>
+
+        <section class="section" id="shop" data-nav="Shop">
+          <div class="head">
+            <p class="head__eyebrow">The shop</p>
+            <h2>Pick a size, add to cart, order on WhatsApp.</h2>
+            <p class="head__sub">All prices in GH₵. Sizes S to XXXL. The plain-tee promo applies automatically in your cart.</p>
+          </div>
+          <div class="x-filters" role="group" aria-label="Filter products">
+            <button class="x-filter" type="button" data-filter="all" aria-pressed="true">All</button>
+            <button class="x-filter" type="button" data-filter="graphic" aria-pressed="false">Graphic Tees</button>
+            <button class="x-filter" type="button" data-filter="plain" aria-pressed="false">Plain Tees</button>
+          </div>
+        </section>
+
+        <section class="section" id="graphic" data-nav="Graphic Tees" data-group="graphic">
+          <div class="head">
+            <h2>Graphic Tees</h2>
+            <p class="head__sub">GH₵150 each. Every photo shows the front and back. Not part of the plain-tee promo.</p>
+          </div>
+          <div class="x-products">
+            <article class="x-product" id="tomjerry-trust-black" data-id="tomjerry-trust-black"><div class="x-product__media"><img src="tee-tomjerry-trust-black.jpg" alt="Tom &amp; Jerry “Trust No One” tee in black, front and back" /></div></article>
+            <article class="x-product" id="mario-brklyn" data-id="mario-brklyn"><div class="x-product__media"><img src="tee-mario-brklyn.jpg" alt="Super Mario BRKLYN tee in white, front and back" /></div></article>
+            <article class="x-product" id="pink-panther" data-id="pink-panther"><div class="x-product__media"><img src="tee-pink-panther.jpg" alt="Pink Panther tee in white, front and back" /></div></article>
+            <article class="x-product" id="mickey-strength" data-id="mickey-strength"><div class="x-product__media"><img src="tee-mickey-strength.jpg" alt="Mickey Mouse Strength tee in white, front and back" loading="lazy" /></div></article>
+            <article class="x-product" id="tomjerry-white" data-id="tomjerry-white"><div class="x-product__media"><img src="tee-tomjerry-white.jpg" alt="Tom &amp; Jerry Classic tee in white, front and back" loading="lazy" /></div></article>
+            <article class="x-product" id="bugs-sneaker" data-id="bugs-sneaker"><div class="x-product__media"><img src="tee-bugs-sneaker.jpg" alt="Bugs Bunny Sneaker tee in white, front and back" loading="lazy" /></div></article>
+            <article class="x-product" id="tomjerry-comic" data-id="tomjerry-comic"><div class="x-product__media"><img src="tee-tomjerry-comic.jpg" alt="Tom &amp; Jerry Comic tee in white, front and back" loading="lazy" /></div></article>
+            <article class="x-product" id="tomjerry-pink" data-id="tomjerry-pink"><div class="x-product__media"><img src="tee-tomjerry-pink.jpg" alt="Tom &amp; Jerry Pink Panels tee in white, front and back" loading="lazy" /></div></article>
+            <article class="x-product" id="mickey-pluto" data-id="mickey-pluto"><div class="x-product__media"><img src="tee-mickey-pluto.jpg" alt="Mickey &amp; Pluto tee in white, front and back" loading="lazy" /></div></article>
+            <article class="x-product" id="mario-classic" data-id="mario-classic"><div class="x-product__media"><img src="tee-mario-classic.jpg" alt="Super Mario Classic tee in white, front and back" loading="lazy" /></div></article>
+            <article class="x-product" id="daffy-gang" data-id="daffy-gang"><div class="x-product__media"><img src="tee-daffy-gang.jpg" alt="Daffy Duck “Gang Skill” tee in white, front and back" loading="lazy" /></div></article>
+          </div>
+        </section>
+
+        <section class="section" id="plain" data-nav="Plain Tees" data-group="plain">
+          <div class="head">
+            <h2>Plain Tees</h2>
+            <p class="head__sub">GH₵100 each, eight colours. Plain tees: any 4 for GH₵350.</p>
+          </div>
+          <div class="x-products x-products--single">
+            <article class="x-product x-product--wide" id="heavy-duty-plain-tee" data-id="heavy-duty-plain-tee">
+              <div class="x-product__media x-product__media--plain">
+                <img src="plain-white.jpg" alt="Heavy Duty Plain Tee in white" data-colour="White" />
+                <img src="plain-black.jpg" alt="Heavy Duty Plain Tee in black" data-colour="Black" hidden loading="lazy" />
+                <img src="plain-pink.jpg" alt="Heavy Duty Plain Tee in pink" data-colour="Pink" hidden loading="lazy" />
+                <img src="plain-light-pink.jpg" alt="Heavy Duty Plain Tee in light pink" data-colour="Light Pink" hidden loading="lazy" />
+                <img src="plain-navy.jpg" alt="Heavy Duty Plain Tee in navy" data-colour="Navy" hidden loading="lazy" />
+                <img src="plain-brown.jpg" alt="Heavy Duty Plain Tee in brown" data-colour="Brown" hidden loading="lazy" />
+                <img src="plain-maroon.jpg" alt="Heavy Duty Plain Tee in maroon" data-colour="Maroon" hidden loading="lazy" />
+                <img src="plain-green.jpg" alt="Heavy Duty Plain Tee in green" data-colour="Green" hidden loading="lazy" />
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="section" id="how" data-nav="How it works">
+          <div class="head">
+            <p class="head__eyebrow">How it works</p>
+            <h2>Three steps from cart to your door.</h2>
+          </div>
+          <div class="steps">
+            <article class="step">
+              <div class="step__intro"><p class="step__num">01</p><p class="step__eyebrow">On this page</p></div>
+              <div>
+                <h3>Pick your tees</h3>
+                <p>Choose a size, colour and quantity, then add to cart. Plain tees: any 4 for GH₵350.</p>
+              </div>
+            </article>
+            <article class="step">
+              <div class="step__intro"><p class="step__num">02</p><p class="step__eyebrow">In WhatsApp</p></div>
+              <div>
+                <h3>Send your order on WhatsApp</h3>
+                <p>Fill in your name, phone and location in the cart, then tap “Order on WhatsApp”. Your full order is typed out for you; just press send.</p>
+              </div>
+            </article>
+            <article class="step">
+              <div class="step__intro"><p class="step__num">03</p><p class="step__eyebrow">At your door</p></div>
+              <div>
+                <h3>We confirm and deliver</h3>
+                <p>We reply to confirm your order and delivery. Pay by Mobile Money or cash on delivery.</p>
+              </div>
+            </article>
+          </div>
+        </section>
+      </main>
+      <footer class="foot">
+        <p>ƐMU YƐ STUDIOS · WhatsApp <a class="link" href="https://wa.me/233244879370" target="_blank" rel="noopener">024 487 9370</a> · Accra, Ghana</p>
+        <nav aria-label="Back to sections" data-auto></nav>
+        <a class="badge" href="https://hark.com/" target="_blank" rel="noopener"><span class="hark-mark"></span><span>built by hark</span></a>
+      </footer>
+    </div>
+
+    <button class="x-cartfab" id="cartFab" type="button" aria-haspopup="dialog" aria-controls="cart">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+      <span>Cart</span><span class="x-cartfab__count" id="cartCount" aria-label="0 items">0</span>
+    </button>
+
+    <dialog class="x-drawer" id="cart" aria-labelledby="cartTitle">
+      <div class="x-drawer__top">
+        <h2 id="cartTitle">Your cart</h2>
+        <button class="x-close" id="cartClose" type="button" aria-label="Close cart">×</button>
+      </div>
+      <div class="x-drawer__scroll">
+        <div>
+          <ul class="x-lines" id="cartLines"></ul>
+          <p class="x-empty" id="cartEmpty">Your cart is empty. Add a tee to get started.</p>
+        </div>
+        <div class="breakdown" id="cartTotals" hidden>
+          <dl id="cartTotalsList"></dl>
+          <p class="fineprint">Plain tees: any 4 for GH₵350. Graphic tees are not part of the promo. Delivery cost confirmed on WhatsApp.</p>
+        </div>
+        <div class="x-form" id="checkout" hidden>
+          <h3>Your details</h3>
+          <div class="x-field">
+            <label for="fName">Full name (required)</label>
+            <input type="text" id="fName" autocomplete="name" />
+          </div>
+          <div class="x-field">
+            <label for="fPhone">Phone (required)</label>
+            <input type="tel" id="fPhone" autocomplete="tel" inputmode="tel" />
+          </div>
+          <div class="x-field">
+            <label for="fLoc">Delivery area / location (required)</label>
+            <input type="text" id="fLoc" autocomplete="street-address" />
+          </div>
+          <fieldset class="x-pay">
+            <legend class="x-label">Payment</legend>
+            <div class="x-pay__opts">
+              <label class="x-size"><input type="radio" name="pay" value="Mobile Money" checked /><span>Mobile Money</span></label>
+              <label class="x-size"><input type="radio" name="pay" value="Cash on delivery" /><span>Cash on delivery</span></label>
+            </div>
+          </fieldset>
+          <div class="x-field">
+            <label for="fNote">Note (optional)</label>
+            <textarea id="fNote" rows="2"></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="x-drawer__foot" id="cartFoot" hidden>
+        <p class="x-error" id="formError" role="alert"></p>
+        <button class="x-primary x-wa" id="orderBtn" type="button">Order on WhatsApp</button>
+        <p class="fineprint">Opens WhatsApp to +233 24 487 9370 with your order typed out. No payment on this page.</p>
+      </div>
+    </dialog>
+
+    <script src="hark.js"></script>
+    <script>
+      /* Products. Photos sit in the page markup (each card's <img>); this list holds the details.
+         promo: true counts toward "Plain tees: any 4 for GH₵350". */
+      var SIZES = ["S", "M", "L", "XL", "XXL", "XXXL"];
+      function graphic(id, name, colour) {
+        return { id: id, name: name, colour: colour, price: 150, sizes: SIZES, promo: false,
+          blurb: "Graphic print on the front and back." };
+      }
+      var PRODUCTS = [
+        graphic("tomjerry-trust-black", "Tom & Jerry “Trust No One” Tee", "Black"),
+        graphic("mario-brklyn", "Super Mario BRKLYN Tee", "White"),
+        graphic("pink-panther", "Pink Panther Tee", "White"),
+        graphic("mickey-strength", "Mickey Mouse Strength Tee", "White"),
+        graphic("tomjerry-white", "Tom & Jerry Classic Tee", "White"),
+        graphic("bugs-sneaker", "Bugs Bunny Sneaker Tee", "White"),
+        graphic("tomjerry-comic", "Tom & Jerry Comic Tee", "White"),
+        graphic("tomjerry-pink", "Tom & Jerry Pink Panels Tee", "White"),
+        graphic("mickey-pluto", "Mickey & Pluto Tee", "White"),
+        graphic("mario-classic", "Super Mario Classic Tee", "White"),
+        graphic("daffy-gang", "Daffy Duck “Gang Skill” Tee", "White"),
+        {
+          id: "heavy-duty-plain-tee",
+          name: "Heavy Duty Plain Tee",
+          colours: ["White", "Black", "Pink", "Light Pink", "Navy", "Brown", "Maroon", "Green"],
+          price: 100,
+          sizes: SIZES,
+          blurb: "Thick, heavy cotton plain tee. Built to last.",
+          promo: true
+        }
+      ];
+      var SHOP_NUMBER = "233244879370";
+      var PROMO_SET = 4, PROMO_OFF = 50;
+
+      var cart = []; // {key, id, colour, size, qty}
+
+      function cedi(n) { return "GH₵" + n.toLocaleString("en-GH"); }
+      function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+      function product(id) { return PRODUCTS.find(function (p) { return p.id === id; }); }
+
+      function stepper(get, set, label) {
+        var wrap = el("div", "x-stepper");
+        var minus = el("button", null, "−"); minus.type = "button"; minus.setAttribute("aria-label", "Decrease " + label);
+        var out = el("output", null, String(get())); out.setAttribute("aria-live", "polite"); out.setAttribute("aria-label", label);
+        var plus = el("button", null, "+"); plus.type = "button"; plus.setAttribute("aria-label", "Increase " + label);
+        minus.addEventListener("click", function () { set(get() - 1); out.textContent = String(get()); });
+        plus.addEventListener("click", function () { set(get() + 1); out.textContent = String(get()); });
+        wrap.append(minus, out, plus);
+        return wrap;
+      }
+
+      function radioGroup(legend, name, values, checked) {
+        var fs = el("fieldset", "x-sizes");
+        fs.append(el("legend", "x-label", legend));
+        var row = el("div", "x-sizes");
+        values.forEach(function (v) {
+          var l = el("label", "x-size"); var r = el("input"); r.type = "radio"; r.name = name; r.value = v;
+          if (v === checked) r.checked = true;
+          l.append(r, el("span", null, v)); row.append(l);
+        });
+        fs.append(row);
+        return fs;
+      }
+
+      function renderProducts() {
+        document.querySelectorAll(".x-product[data-id]").forEach(function (card) {
+          var p = product(card.dataset.id);
+          if (!p) return;
+          var body = el("div", "x-product__body");
+          var head = el("div", "x-product__head");
+          head.append(el("h3", null, p.name), el("p", "x-product__price", cedi(p.price)));
+          var meta = p.colours ? p.colours.length + " colours · Plain tees: any 4 for GH₵350" : "Colour: " + p.colour;
+          body.append(head, el("p", "x-product__meta", meta), el("p", "x-product__desc", p.blurb));
+
+          var colourName = "colour-" + p.id;
+          if (p.colours) {
+            var cfs = radioGroup("Colour: " + p.colours[0], colourName, p.colours, p.colours[0]);
+            var clg = cfs.querySelector("legend");
+            cfs.addEventListener("change", function (e) {
+              var c = e.target.value;
+              clg.textContent = "Colour: " + c;
+              card.querySelectorAll(".x-product__media img").forEach(function (img) { img.hidden = img.dataset.colour !== c; });
+            });
+            body.append(cfs);
+          }
+
+          var fs = radioGroup("Size (required)", "size-" + p.id, p.sizes, null);
+          var err = el("p", "x-error"); err.setAttribute("role", "alert");
+          fs.addEventListener("change", function () { err.textContent = ""; });
+
+          var qty = 1;
+          var qrow = el("div", "x-row");
+          qrow.append(stepper(function () { return qty; }, function (v) { qty = Math.max(1, Math.min(50, v)); }, "quantity"));
+          var add = el("button", "x-primary", "Add to cart"); add.type = "button";
+          qrow.append(add);
+          var ok = el("p", "x-ok"); ok.setAttribute("aria-live", "polite");
+          add.addEventListener("click", function () {
+            var picked = card.querySelector('input[name="size-' + p.id + '"]:checked');
+            if (!picked) { err.textContent = "Please pick a size first."; return; }
+            var colour = p.colours ? card.querySelector('input[name="' + colourName + '"]:checked').value : p.colour;
+            addToCart(p.id, colour, picked.value, qty);
+            ok.textContent = "Added " + qty + " × " + p.name + " (" + colour + ", " + picked.value + ") to cart.";
+          });
+          body.append(fs, err, qrow, ok);
+          card.append(body);
+        });
+      }
+
+      function addToCart(id, colour, size, qty) {
+        var key = id + "|" + colour + "|" + size;
+        var line = cart.find(function (l) { return l.key === key; });
+        if (line) line.qty = Math.min(99, line.qty + qty); else cart.push({ key: key, id: id, colour: colour, size: size, qty: qty });
+        renderCart();
+        var fab = document.getElementById("cartFab");
+        fab.classList.remove("is-bump"); void fab.offsetWidth; fab.classList.add("is-bump");
+      }
+
+      function totals() {
+        var subtotal = 0, promoCount = 0, count = 0;
+        cart.forEach(function (l) { var p = product(l.id); subtotal += p.price * l.qty; count += l.qty; if (p.promo) promoCount += l.qty; });
+        var sets = Math.floor(promoCount / PROMO_SET);
+        var discount = sets * PROMO_OFF;
+        return { subtotal: subtotal, sets: sets, discount: discount, total: subtotal - discount, count: count, promoCount: promoCount };
+      }
+
+      function totalRow(label, value, cls, detail) {
+        var r = el("div", "row" + (cls ? " " + cls : ""));
+        var dt = el("dt", null, label); if (detail) dt.append(" ", el("small", null, detail));
+        r.append(dt, el("dd", null, value));
+        return r;
+      }
+
+      function renderCart() {
+        var t = totals();
+        var count = document.getElementById("cartCount");
+        count.textContent = String(t.count);
+        count.setAttribute("aria-label", t.count + (t.count === 1 ? " item" : " items"));
+
+        var list = document.getElementById("cartLines");
+        list.innerHTML = "";
+        cart.forEach(function (l) {
+          var p = product(l.id);
+          var li = el("li", "x-line");
+          var info = el("div");
+          info.append(el("p", "x-line__name", p.name), el("p", "x-line__meta", l.colour + " · Size " + l.size + " · " + cedi(p.price) + " each"));
+          var price = el("p", "x-line__price", cedi(p.price * l.qty));
+          var row = el("div", "x-row");
+          var what = p.name + ", " + l.colour + ", size " + l.size;
+          row.append(stepper(function () { return l.qty; }, function (v) { if (v < 1) return; l.qty = Math.min(99, v); renderCart(); }, "quantity of " + what));
+          var rm = el("button", "x-remove", "Remove"); rm.type = "button";
+          rm.setAttribute("aria-label", "Remove " + what);
+          rm.addEventListener("click", function () { cart = cart.filter(function (x) { return x !== l; }); renderCart(); });
+          row.append(rm);
+          li.append(info, price, row);
+          list.append(li);
+        });
+
+        var empty = cart.length === 0;
+        document.getElementById("cartEmpty").hidden = !empty;
+        document.getElementById("cartTotals").hidden = empty;
+        document.getElementById("checkout").hidden = empty;
+        document.getElementById("cartFoot").hidden = empty;
+
+        var dl = document.getElementById("cartTotalsList");
+        dl.innerHTML = "";
+        dl.append(totalRow("Subtotal", cedi(t.subtotal), null, t.count + (t.count === 1 ? " item" : " items")));
+        for (var i = 0; i < t.sets; i++) dl.append(totalRow("Promo discount", "−" + cedi(PROMO_OFF), null, "4 plain tees for GH₵350"));
+        var left = t.promoCount % PROMO_SET;
+        if (left) {
+          var need = PROMO_SET - left;
+          dl.append(totalRow("Promo", cedi(0), null, "Add " + need + " more plain tee" + (need === 1 ? "" : "s") + " to get 4 for GH₵350"));
+        }
+        dl.append(totalRow("Total", cedi(t.total), "row--total"));
+      }
+
+      function buildMessage(d) {
+        var t = totals();
+        var lines = ["Hello ƐMU YƐ STUDIOS, I want to order:"];
+        cart.forEach(function (l) { var p = product(l.id); lines.push("• " + l.qty + " x " + p.name + " (" + l.colour + ", " + l.size + ") - " + cedi(p.price * l.qty)); });
+        lines.push("", "Subtotal: " + cedi(t.subtotal), "Promo discount (plain tees: any 4 for GH₵350): -" + cedi(t.discount), "Total: " + cedi(t.total), "",
+          "Name: " + d.name, "Phone: " + d.phone, "Location: " + d.loc, "Payment: " + d.pay, "Note: " + (d.note || "None"));
+        return lines.join("\n");
+      }
+
+      /* Filter chips */
+      var filters = document.querySelectorAll(".x-filter");
+      function setFilter(f) {
+        filters.forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.filter === f)); });
+        document.querySelectorAll("[data-group]").forEach(function (s) { s.hidden = f !== "all" && s.dataset.group !== f; });
+      }
+      filters.forEach(function (b) { b.addEventListener("click", function () { setFilter(b.dataset.filter); }); });
+      document.addEventListener("click", function (e) {
+        var a = e.target.closest && e.target.closest('a[href^="#"]');
+        if (!a) return;
+        var target = document.getElementById(a.getAttribute("href").slice(1));
+        if (target && target.closest("[data-group][hidden]")) setFilter("all");
+      }, true);
+
+      var drawer = document.getElementById("cart");
+      function openCart() { renderCart(); if (drawer.showModal) drawer.showModal(); else drawer.setAttribute("open", ""); }
+      function closeCart() { if (drawer.close) drawer.close(); else drawer.removeAttribute("open"); }
+      document.getElementById("cartFab").addEventListener("click", openCart);
+      document.getElementById("cartClose").addEventListener("click", closeCart);
+      drawer.addEventListener("click", function (e) { if (e.target === drawer) closeCart(); });
+
+      ["fName", "fPhone", "fLoc"].forEach(function (id) {
+        document.getElementById(id).addEventListener("input", function (e) { e.target.removeAttribute("aria-invalid"); });
+      });
+
+      document.getElementById("orderBtn").addEventListener("click", function () {
+        var err = document.getElementById("formError");
+        if (!cart.length) { err.textContent = "Your cart is empty."; return; }
+        var f = { name: "fName", phone: "fPhone", loc: "fLoc" }, d = {}, missing = [];
+        Object.keys(f).forEach(function (k) {
+          var input = document.getElementById(f[k]); d[k] = input.value.trim();
+          if (!d[k]) { input.setAttribute("aria-invalid", "true"); missing.push(input); }
+        });
+        if (missing.length) { err.textContent = "Please fill in your name, phone and delivery location."; missing[0].focus(); return; }
+        err.textContent = "";
+        d.pay = document.querySelector('input[name="pay"]:checked').value;
+        d.note = document.getElementById("fNote").value.trim();
+        var url = "https://wa.me/" + SHOP_NUMBER + "?text=" + encodeURIComponent(buildMessage(d));
+        var w = window.open(url, "_blank");
+        if (w) { try { w.opener = null; } catch (e) {} } else { window.location.href = url; }
+      });
+
+      renderProducts();
+      renderCart();
+    </script>
+  </body>
+</html>
